@@ -41,7 +41,7 @@ const runCmd = defineCommand({
     model: {
       type: 'string',
       description:
-        'Vision model override (ollama/mlx engines). Defaults: ollama → glm-ocr; mlx → mlx-community/PaddleOCR-VL-1.5-bf16.'
+        'Vision model override (ollama/mlx/openrouter engines). Defaults: ollama → glm-ocr; mlx → mlx-community/PaddleOCR-VL-1.5-bf16; openrouter → nvidia/nemotron-3.5-super-vl:free.'
     },
     'max-pages': {
       type: 'string',

@@ -3,19 +3,26 @@ import type { OcrBackend } from './types'
 import { createCliBackend } from './cli'
 import { createMlxBackend, type MlxBackendOptions } from './mlx'
 import { createOllamaBackend, type OllamaBackendOptions } from './ollama'
+import {
+  createOpenRouterBackend,
+  type OpenRouterBackendOptions
+} from './openrouter'
 
 export { MLX_DEFAULTS } from './mlx'
 
-export type OcrEngine = 'claude' | 'codex' | 'mlx' | 'ollama'
+export type OcrEngine = 'claude' | 'codex' | 'mlx' | 'ollama' | 'openrouter'
 export const OCR_ENGINES: readonly OcrEngine[] = [
   'ollama',
   'mlx',
   'codex',
-  'claude'
+  'claude',
+  'openrouter'
 ] as const
 export const DEFAULT_OCR_ENGINE: OcrEngine = 'ollama'
 
-export type OcrBackendOptions = MlxBackendOptions & OllamaBackendOptions
+export type OcrBackendOptions = MlxBackendOptions &
+  OllamaBackendOptions &
+  OpenRouterBackendOptions
 
 /**
  * Build the vision backend selected by `engine`. The only caller is the glyph
@@ -46,6 +53,18 @@ export function createOcrBackend(
       return createCliBackend('codex')
     case 'claude':
       return createCliBackend('claude')
+    case 'openrouter': {
+      // SECURITY: never forward options.baseUrl here. The pipeline passes
+      // --mlx-url for non-Ollama engines, which would send the OpenRouter
+      // API key to an arbitrary URL. A custom base URL for tests must go
+      // through createOpenRouterBackend directly.
+      const openRouterOptions: OpenRouterBackendOptions = {}
+      if (options.model !== undefined) openRouterOptions.model = options.model
+      if (options.apiKey !== undefined) {
+        openRouterOptions.apiKey = options.apiKey
+      }
+      return createOpenRouterBackend(openRouterOptions)
+    }
     default:
       throw new Error(
         `Unknown OCR engine "${engine}". Supported: ${OCR_ENGINES.join(', ')}`
@@ -54,4 +73,5 @@ export function createOcrBackend(
 }
 
 export { OLLAMA_DEFAULTS } from './ollama'
+export { FALLBACK_MODELS, OPENROUTER_DEFAULTS } from './openrouter'
 export type { OcrBackend, OcrRequest } from './types'
